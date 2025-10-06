@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase History - P2P Marketplace</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+        <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-store"></i>
+                <span>P2P Marketplace</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="../index.html" class="nav-link">Home</a>
+                <a href="../dashboard.html" class="nav-link">Dashboard</a>
+                <a href="browse.html" class="nav-link nav-buyer-only">Browse</a>
+                <a href="seller.html" class="nav-link nav-seller-only">Sell</a>
+                <a href="analytics.html" class="nav-link nav-seller-only">Analytics</a>
+                <a href="my-listings.html" class="nav-link nav-seller-only">My Listings</a>
+                <a href="matching.html" class="nav-link nav-buyer-only">Smart Match</a>
+                <a href="history.html" class="nav-link nav-buyer-only active">History</a>
+                <a href="support.html" class="nav-link">Support</a>
+                <a href="admin.html" class="nav-link nav-admin-only">Admin</a>
+                <div class="nav-user" id="nav-user">
+                    <span id="user-email"></span>
+                    <button class="btn btn-outline" id="logout-btn">Logout</button>
+                </div>
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="history-container">
+        <div class="container">
+            <div class="history-header">
+                <h1>Purchase History</h1>
+                <p>Track your purchase requests and matching history</p>
+            </div>
+
+            <!-- History Content -->
+            <div class="history-content">
+                <!-- Purchase Requests -->
+                <div class="history-section">
+                    <h2>Your Purchase Requests</h2>
+                    <div id="requests-loading" class="loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading your purchase requests...
+                    </div>
+                    <div id="purchase-requests" class="requests-grid">
+                        <!-- Purchase requests will be loaded here -->
+                    </div>
+                    <div id="no-requests" class="no-content" style="display: none;">
+                        <i class="fas fa-search"></i>
+                        <h3>No purchase requests found</h3>
+                        <p>You haven't created any purchase requests yet.</p>
+                        <a href="matching.html" class="btn btn-primary">Create Your First Request</a>
+                    </div>
+                </div>
+
+                <!-- Matches History -->
+                <div class="history-section">
+                    <div class="section-header">
+                        <h2>Your Matches</h2>
+                        <div class="matches-controls">
+                            <div class="filter-group">
+                                <label for="match-status-filter">Status:</label>
+                                <select id="match-status-filter" onchange="filterMatches()">
+                                    <option value="all">All Matches</option>
+                                    <option value="pending">Not Contacted</option>
+                                    <option value="contacted">Contacted</option>
+                                    <option value="favorites">Favorites Only</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="match-sort">Sort by:</label>
+                                <select id="match-sort" onchange="filterMatches()">
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="score-desc">Best Match First</option>
+                                    <option value="price-asc">Lowest Price</option>
+                                    <option value="price-desc">Highest Price</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="exportMatches()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Match Statistics -->
+                    <div id="match-stats" class="match-statistics" style="display: none;">
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-matches">0</span>
+                            <span class="stat-label">Total Matches</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="contacted-matches">0</span>
+                            <span class="stat-label">Contacted</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="favorite-matches">0</span>
+                            <span class="stat-label">Favorites</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="avg-match-score">0%</span>
+                            <span class="stat-label">Avg Match Score</span>
+                        </div>
+                        <div class="stat-item">
+                            <button class="btn btn-sm btn-primary" onclick="contactAllPending()">
+                                <i class="fas fa-envelope-bulk"></i> Contact All Pending
+                            </button>
+                        </div>
+                    </div>
+                    <div id="matches-loading" class="loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading your matches...
+                    </div>
+                    <div id="matches-history" class="matches-grid">
+                        <!-- Matches will be loaded here -->
+                    </div>
+                    <div id="no-matches" class="no-content" style="display: none;">
+                        <i class="fas fa-handshake"></i>
+                        <h3>No matches found</h3>
+                        <p>No matches have been found for your requests yet.</p>
+                        <a href="matching.html" class="btn btn-primary">Create a New Request</a>
+                    </div>
+                </div>
+
+                <!-- Favorite Products -->
+                <div class="history-section">
+                    <h2>Saved Products</h2>
+                    <div id="saved-products" class="products-grid">
+                        <div class="no-content">
+                            <i class="fas fa-heart"></i>
+                            <h3>No saved products</h3>
+                            <p>Products you save will appear here.</p>
+                            <a href="browse.html" class="btn btn-primary">Browse Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="../js/firebase.js"></script>
+    <script type="module" src="../js/app.js"></script>
+    <script src="../js/theme.js"></script>
+    
+    <script type="module">
+        import {
+            getCurrentUser,
+            requireAuth,
+            db,
+            collection,
+            getDocs,
+            query,
+            where,
+            doc,
+            updateDoc,
+            getDoc,
+            formatDate,
+            formatCurrency,
+            showNotification
+        } from '../js/firebase.js';
+
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(() => {
+                if (requireAuth()) {
+                    initializeHistoryPage();
+                }
+            }, 1500);
+        });
+
+        async function initializeHistoryPage() {
+            // Check for URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const requestId = urlParams.get('requestId');
+            
+            if (requestId) {
+                // If coming from matching page with specific request, show only that request's matches
+                await handleSpecificRequestView(requestId);
+            } else {
+                // Normal history page view
+                await Promise.all([
+                    loadPurchaseRequests(),
+                    loadMatches()
+                ]);
+            }
+        }
+
+        async function handleSpecificRequestView(requestId) {
+            // Add a back button and title modification
+            addBackToMatchingButton();
+            updatePageTitle(requestId);
+            
+            // Load only matches for this specific request
+            await loadMatchesForRequest(requestId);
+            
+            // Hide other sections to focus on matches
+            document.querySelector('.history-section').style.display = 'none'; // Hide purchase requests
+            document.querySelector('.history-section:last-child').style.display = 'none'; // Hide saved products
+        }
+
+        function addBackToMatchingButton() {
+            const historyHeader = document.querySelector('.history-header');
+            const backButton = document.createElement('div');
+            backButton.className = 'back-navigation';
+            backButton.innerHTML = `
+                <button class="btn btn-outline" onclick="goBackToMatching()">
+                    <i class="fas fa-arrow-left"></i> Back to Matching
+                </button>
+            `;
+            historyHeader.appendChild(backButton);
+        }
+
+        async function updatePageTitle(requestId) {
+            try {
+                // Fetch the specific request details
+                const requestDoc = await getDoc(doc(db, 'purchaseRequests', requestId));
+                if (requestDoc.exists()) {
+                    const requestData = requestDoc.data();
+                    const historyHeader = document.querySelector('.history-header h1');
+                    const historySubtitle = document.querySelector('.history-header p');
+                    
+                    historyHeader.textContent = `Matches for ${requestData.desiredCategory}`;
+                    historySubtitle.textContent = `Showing matches for your "${requestData.keywords}" request (Budget: ${formatCurrency(requestData.maxBudget)})`;
+                }
+            } catch (error) {
+                console.error('Error fetching request details:', error);
+            }
+        }
+
+        async function loadMatchesForRequest(requestId) {
+            const loadingSpinner = document.getElementById('matches-loading');
+            const matchesGrid = document.getElementById('matches-history');
+            const noMatches = document.getElementById('no-matches');
+
+            try {
+                loadingSpinner.style.display = 'block';
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'none';
+
+                const user = getCurrentUser();
+                if (!user) return;
+
+                // Query matches for specific request
+                const matchesQuery = query(
+                    collection(db, 'matches'),
+                    where('buyerId', '==', user.uid),
+                    where('requestId', '==', requestId)
+                );
+
+                const snapshot = await getDocs(matchesQuery);
+                window.allMatches = [];
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    window.allMatches.push({
+                        id: doc.id,
+                        ...data,
+                        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+                    });
+                });
+
+                // Apply initial sorting and filtering
+                filterMatches();
+
+                // Update the matches section header to show this is for a specific request
+                const matchesSection = document.querySelector('.history-section:nth-child(2) .section-header h2');
+                matchesSection.textContent = 'Your Matches for This Request';
+
+            } catch (error) {
+                console.error('Error loading matches for request:', error);
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'block';
+                showNotification('Unable to load matches for this request. Please try again.', 'error');
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        window.goBackToMatching = function() {
+            window.location.href = 'matching.html';
+        };
+
+        async function loadPurchaseRequests() {
+            const loadingSpinner = document.getElementById('requests-loading');
+            const requestsGrid = document.getElementById('purchase-requests');
+            const noRequests = document.getElementById('no-requests');
+
+            try {
+                loadingSpinner.style.display = 'block';
+                requestsGrid.style.display = 'none';
+                noRequests.style.display = 'none';
+
+                const user = getCurrentUser();
+                if (!user) return;
+
+                // Use simple where query without orderBy to avoid composite index requirement
+                const requestsQuery = query(
+                    collection(db, 'purchaseRequests'),
+                    where('buyerId', '==', user.uid)
+                );
+
+                const snapshot = await getDocs(requestsQuery);
+                const requests = [];
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    requests.push({
+                        id: doc.id,
+                        ...data,
+                        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+                    });
+                });
+
+                // Sort in JavaScript after fetching
+                requests.sort((a, b) => b.createdAt - a.createdAt);
+
+                if (requests.length === 0) {
+                    requestsGrid.style.display = 'none';
+                    noRequests.style.display = 'block';
+                    return;
+                }
+
+                noRequests.style.display = 'none';
+                requestsGrid.style.display = 'grid';
+
+                const requestsHTML = requests.map(request => createRequestCard(request)).join('');
+                requestsGrid.innerHTML = requestsHTML;
+
+            } catch (error) {
+                console.error('Error loading purchase requests:', error);
+                // Show user-friendly message instead of technical error
+                requestsGrid.style.display = 'none';
+                noRequests.style.display = 'block';
+                showNotification('Unable to load purchase history. Please try again.', 'error');
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        function createRequestCard(request) {
+            const statusClass = request.status || 'active';
+            return `
+                <div class="request-card status-${statusClass}">
+                    <div class="request-header">
+                        <h3>Looking for ${request.desiredCategory}</h3>
+                        <span class="status-badge status-${statusClass}">${statusClass}</span>
+                    </div>
+                    <div class="request-details">
+                        <p><strong>Budget:</strong> Up to ${formatCurrency(request.maxBudget)}</p>
+                        <p><strong>Keywords:</strong> ${request.keywords}</p>
+                        <p><strong>Condition:</strong> ${request.preferredCondition}</p>
+                        <p><strong>Location:</strong> ${request.locationPreference}</p>
+                    </div>
+                    <div class="request-footer">
+                        <small>Created: ${formatDate(request.createdAt)}</small>
+                        <div class="request-actions">
+                            <button class="btn btn-sm btn-primary" onclick="findMatches('${request.id}')">
+                                <i class="fas fa-search"></i> Find Matches
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadMatches() {
+            const loadingSpinner = document.getElementById('matches-loading');
+            const matchesGrid = document.getElementById('matches-history');
+            const noMatches = document.getElementById('no-matches');
+
+            try {
+                loadingSpinner.style.display = 'block';
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'none';
+
+                const user = getCurrentUser();
+                if (!user) return;
+
+                // Use simple where query without orderBy to avoid composite index requirement
+                const matchesQuery = query(
+                    collection(db, 'matches'),
+                    where('buyerId', '==', user.uid)
+                );
+
+                const snapshot = await getDocs(matchesQuery);
+                window.allMatches = []; // Store all matches globally for filtering
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    window.allMatches.push({
+                        id: doc.id,
+                        ...data,
+                        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+                    });
+                });
+
+                // Apply initial sorting and filtering
+                filterMatches();
+
+            } catch (error) {
+                console.error('Error loading matches:', error);
+                // Show user-friendly message instead of technical error
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'block';
+                showNotification('Unable to load match history. Please try again.', 'error');
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        window.filterMatches = function() {
+            const matchesGrid = document.getElementById('matches-history');
+            const noMatches = document.getElementById('no-matches');
+            const statusFilter = document.getElementById('match-status-filter').value;
+            const sortBy = document.getElementById('match-sort').value;
+
+            if (!window.allMatches || window.allMatches.length === 0) {
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'block';
+                document.getElementById('match-stats').style.display = 'none';
+                return;
+            }
+
+            // Update statistics
+            updateMatchStatistics();
+
+            // Filter matches
+            let filteredMatches = window.allMatches.filter(match => {
+                switch (statusFilter) {
+                    case 'pending':
+                        return !match.contacted;
+                    case 'contacted':
+                        return match.contacted;
+                    case 'favorites':
+                        return match.favorite;
+                    default:
+                        return true;
+                }
+            });
+
+            // Sort matches
+            filteredMatches.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date-asc':
+                        return a.createdAt - b.createdAt;
+                    case 'score-desc':
+                        return b.matchScore - a.matchScore;
+                    case 'price-asc':
+                        return a.listingPrice - b.listingPrice;
+                    case 'price-desc':
+                        return b.listingPrice - a.listingPrice;
+                    default: // date-desc
+                        return b.createdAt - a.createdAt;
+                }
+            });
+
+            if (filteredMatches.length === 0) {
+                matchesGrid.style.display = 'none';
+                noMatches.style.display = 'block';
+                document.querySelector('#no-matches h3').textContent = 
+                    statusFilter === 'all' ? 'No matches found' : `No ${statusFilter} matches found`;
+                return;
+            }
+
+            noMatches.style.display = 'none';
+            matchesGrid.style.display = 'grid';
+
+            const matchesHTML = filteredMatches.map(match => createMatchCard(match)).join('');
+            matchesGrid.innerHTML = matchesHTML;
+        };
+
+        function updateMatchStatistics() {
+            if (!window.allMatches || window.allMatches.length === 0) {
+                document.getElementById('match-stats').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('match-stats').style.display = 'flex';
+
+            const total = window.allMatches.length;
+            const contacted = window.allMatches.filter(m => m.contacted).length;
+            const favorites = window.allMatches.filter(m => m.favorite).length;
+            const avgScore = Math.round(
+                window.allMatches.reduce((sum, m) => sum + (m.matchScore || 0), 0) / total
+            );
+
+            document.getElementById('total-matches').textContent = total;
+            document.getElementById('contacted-matches').textContent = contacted;
+            document.getElementById('favorite-matches').textContent = favorites;
+            document.getElementById('avg-match-score').textContent = avgScore + '%';
+        }
+
+        window.exportMatches = function() {
+            if (!window.allMatches || window.allMatches.length === 0) {
+                showNotification('No matches to export', 'warning');
+                return;
+            }
+
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "Title,Price,Seller,Category,Match Score,Status,Date Matched,Notes\n" +
+                window.allMatches.map(match => [
+                    `"${match.listingTitle}"`,
+                    match.listingPrice,
+                    `"${match.sellerName || 'Anonymous'}"`,
+                    `"${match.listingCategory}"`,
+                    match.matchScore + '%',
+                    match.contacted ? 'Contacted' : 'Pending',
+                    formatDate(match.createdAt),
+                    `"${match.notes || ''}"`
+                ].join(",")).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `matches-export-${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showNotification('Matches exported successfully!', 'success');
+        };
+
+        window.contactAllPending = async function() {
+            const pendingMatches = window.allMatches.filter(m => !m.contacted);
+            
+            if (pendingMatches.length === 0) {
+                showNotification('No pending matches to contact', 'info');
+                return;
+            }
+
+            const confirmMessage = `Contact all ${pendingMatches.length} pending sellers? This will mark them as contacted.`;
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+
+            try {
+                showNotification(`Contacting ${pendingMatches.length} sellers...`, 'info');
+
+                // Update all pending matches to contacted status
+                const updatePromises = pendingMatches.map(match => 
+                    updateDoc(doc(db, 'matches', match.id), {
+                        contacted: true,
+                        lastUpdated: new Date(),
+                        status: 'contacted'
+                    })
+                );
+
+                await Promise.all(updatePromises);
+
+                // Update local array
+                pendingMatches.forEach(match => {
+                    const matchIndex = window.allMatches.findIndex(m => m.id === match.id);
+                    if (matchIndex !== -1) {
+                        window.allMatches[matchIndex].contacted = true;
+                        window.allMatches[matchIndex].lastUpdated = new Date();
+                        window.allMatches[matchIndex].status = 'contacted';
+                    }
+                });
+
+                showNotification(`Successfully contacted ${pendingMatches.length} sellers!`, 'success');
+                filterMatches();
+
+            } catch (error) {
+                console.error('Error contacting all sellers:', error);
+                showNotification('Error contacting some sellers. Please try again.', 'error');
+            }
+        };
+
+        function createMatchCard(match) {
+            const statusClass = match.status || 'active';
+            const interactionStatus = match.contacted ? 'contacted' : 'pending';
+            const lastUpdated = match.lastUpdated ? formatDate(new Date(match.lastUpdated)) : formatDate(match.createdAt);
+            
+            return `
+                <div class="match-card match-status-${interactionStatus}">
+                    <div class="match-header">
+                        <div class="match-title-section">
+                            <h3>${match.listingTitle}</h3>
+                            <span class="match-score ${match.matchScore >= 80 ? 'high-match' : match.matchScore >= 60 ? 'medium-match' : 'low-match'}">
+                                <i class="fas fa-star"></i> ${match.matchScore}%
+                            </span>
+                        </div>
+                        <div class="match-status-badges">
+                            <span class="interaction-badge status-${interactionStatus}">${interactionStatus}</span>
+                            ${match.favorite ? '<span class="favorite-badge"><i class="fas fa-heart"></i></span>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="match-details">
+                        <div class="match-info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-tag"></i>
+                                <span><strong>Price:</strong> ${formatCurrency(match.listingPrice)}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-user"></i>
+                                <span><strong>Seller:</strong> ${match.sellerName || 'Anonymous'}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-folder"></i>
+                                <span><strong>Category:</strong> ${match.listingCategory}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span><strong>Location:</strong> ${match.location || 'Not specified'}</span>
+                            </div>
+                        </div>
+                        
+                        ${match.notes ? `
+                        <div class="match-notes">
+                            <i class="fas fa-sticky-note"></i>
+                            <span><strong>Your Notes:</strong> ${match.notes}</span>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="match-timeline">
+                            <small><i class="fas fa-clock"></i> Matched: ${formatDate(match.createdAt)}</small>
+                            ${match.contacted ? `<small><i class="fas fa-envelope"></i> Last Contact: ${lastUpdated}</small>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="match-footer">
+                        <div class="match-actions">
+                            ${!match.contacted ? `
+                            <button class="btn btn-sm btn-primary" onclick="contactSeller('${match.sellerId}', '${match.id}')">
+                                <i class="fas fa-envelope"></i> Contact Seller
+                            </button>
+                            ` : `
+                            <button class="btn btn-sm btn-success" onclick="viewConversation('${match.id}')">
+                                <i class="fas fa-comments"></i> View Conversation
+                            </button>
+                            `}
+                            
+                            <button class="btn btn-sm btn-outline" onclick="viewListing('${match.listingId}')">
+                                <i class="fas fa-eye"></i> View Listing
+                            </button>
+                            
+                            <button class="btn btn-sm btn-outline" onclick="toggleFavorite('${match.id}', ${match.favorite || false})">
+                                <i class="fas fa-heart${match.favorite ? '' : '-o'}"></i> 
+                                ${match.favorite ? 'Unfavorite' : 'Favorite'}
+                            </button>
+                            
+                            <button class="btn btn-sm btn-outline" onclick="addNotes('${match.id}')">
+                                <i class="fas fa-sticky-note"></i> ${match.notes ? 'Edit Notes' : 'Add Notes'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.findMatches = function(requestId) {
+            window.location.href = `matching.html?requestId=${requestId}`;
+        };
+
+        window.contactSeller = async function(sellerId, matchId) {
+            try {
+                // Update match status to contacted
+                await updateDoc(doc(db, 'matches', matchId), {
+                    contacted: true,
+                    lastUpdated: new Date(),
+                    status: 'contacted'
+                });
+                
+                showNotification('Seller contacted! Conversation started.', 'success');
+                
+                // Update the local matches array
+                const matchIndex = window.allMatches.findIndex(m => m.id === matchId);
+                if (matchIndex !== -1) {
+                    window.allMatches[matchIndex].contacted = true;
+                    window.allMatches[matchIndex].lastUpdated = new Date();
+                    window.allMatches[matchIndex].status = 'contacted';
+                }
+                
+                // Reload matches to show updated status
+                filterMatches();
+                
+                // In a real implementation, this would open a messaging interface
+                // For now, we'll show a placeholder
+                setTimeout(() => {
+                    showNotification('Contact seller functionality will be fully implemented in the next phase', 'info');
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Error updating match status:', error);
+                showNotification('Error contacting seller. Please try again.', 'error');
+            }
+        };
+
+        window.viewConversation = function(matchId) {
+            // This would open the conversation/messaging interface
+            showNotification('Conversation view will be implemented in the messaging phase', 'info');
+        };
+
+        window.viewListing = function(listingId) {
+            window.location.href = `browse.html?listing=${listingId}`;
+        };
+
+        window.toggleFavorite = async function(matchId, currentFavoriteStatus) {
+            try {
+                const newFavoriteStatus = !currentFavoriteStatus;
+                
+                await updateDoc(doc(db, 'matches', matchId), {
+                    favorite: newFavoriteStatus,
+                    lastUpdated: new Date()
+                });
+                
+                showNotification(
+                    newFavoriteStatus ? 'Added to favorites!' : 'Removed from favorites!', 
+                    'success'
+                );
+                
+                // Update the local matches array
+                const matchIndex = window.allMatches.findIndex(m => m.id === matchId);
+                if (matchIndex !== -1) {
+                    window.allMatches[matchIndex].favorite = newFavoriteStatus;
+                    window.allMatches[matchIndex].lastUpdated = new Date();
+                }
+                
+                // Reload matches to show updated status
+                filterMatches();
+                
+            } catch (error) {
+                console.error('Error updating favorite status:', error);
+                showNotification('Error updating favorite. Please try again.', 'error');
+            }
+        };
+
+        window.addNotes = async function(matchId) {
+            const currentMatch = await getDoc(doc(db, 'matches', matchId));
+            const currentNotes = currentMatch.data()?.notes || '';
+            
+            const newNotes = prompt('Add your notes about this match:', currentNotes);
+            
+            if (newNotes !== null && newNotes !== currentNotes) {
+                try {
+                    await updateDoc(doc(db, 'matches', matchId), {
+                        notes: newNotes,
+                        lastUpdated: new Date()
+                    });
+                    
+                    showNotification('Notes updated!', 'success');
+                    
+                    // Update the local matches array
+                    const matchIndex = window.allMatches.findIndex(m => m.id === matchId);
+                    if (matchIndex !== -1) {
+                        window.allMatches[matchIndex].notes = newNotes;
+                        window.allMatches[matchIndex].lastUpdated = new Date();
+                    }
+                    
+                    // Reload matches to show updated notes
+                    filterMatches();
+                    
+                } catch (error) {
+                    console.error('Error updating notes:', error);
+                    showNotification('Error saving notes. Please try again.', 'error');
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>
